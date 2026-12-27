@@ -284,3 +284,5 @@ This project is licensed under the [MIT License](./LICENSE).
 Issues and pull requests are welcome.
 If you would like to propose new flags or behavior, please include concrete examples and a brief rationale
 so we can keep `print-uuid` small, understandable, and focused on its core job :innocent:
+
+`make check` runs the tests of `tests/`, which need the standard library alone.
