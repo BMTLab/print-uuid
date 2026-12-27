@@ -147,10 +147,10 @@ def format_uuid(
     style : {'hex', 'simple', 'braced', 'urn'}, optional
         Output style:
 
-        - ``"hex"``    – canonical 8-4-4-4-12 with hyphens (default).
-        - ``"simple"`` – 32 hex digits without hyphens.
-        - ``"braced"`` – ``"{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"``.
-        - ``"urn"``    – ``"urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"``.
+        - ``"hex"``: canonical 8-4-4-4-12 with hyphens (default).
+        - ``"simple"``: 32 hex digits without hyphens.
+        - ``"braced"``: ``"{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"``.
+        - ``"urn"``: ``"urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"``.
     upper : bool, optional
         If ``True``, convert hex digits to uppercase.
 

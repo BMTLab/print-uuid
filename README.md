@@ -2,7 +2,7 @@
 
 A tiny, dependency-free CLI tool to print RFC-compliant UUID version 4 and 7 values in several textual formats.
 
-> The script is designed as a small, fast utility you can drop into your shell toolkit and use in scripts, pipelines, or ad‑hoc commands whenever you need fresh UUIDs.
+> The script is designed as a small, fast utility you can drop into your shell toolkit and use in scripts, pipelines, or ad-hoc commands whenever you need fresh UUIDs.
 
 ---
 
@@ -30,7 +30,7 @@ A tiny, dependency-free CLI tool to print RFC-compliant UUID version 4 and 7 val
 * Python 3.8+ (system Python is sufficient)
 * POSIX-like environment (Linux, macOS, WSL, etc.)
 
-No third‑party Python packages are required!
+No third-party Python packages are required!
 
 ---
 
@@ -171,11 +171,11 @@ uuid 4 -c 2 -s '\r\n'
 
 The separator string supports a few backslash escapes:
 
-* `\n` – newline (LF)
-* `\r` – carriage return (CR)
-* `\t` – horizontal tab
-* `\0` – NUL byte
-* `\\` – a single backslash
+* `\n`: newline (LF)
+* `\r`: carriage return (CR)
+* `\t`: horizontal tab
+* `\0`: NUL byte
+* `\\`: a single backslash
 
 ---
 
@@ -189,8 +189,8 @@ uuid [version] [OPTIONS]
 
 Where `version` is one of:
 
-* `4` or `v4` – UUID v4 (random, RFC 4122)
-* `7` or `v7` – UUID v7 (time-ordered, RFC 9562)
+* `4` or `v4`: UUID v4 (random, RFC 4122)
+* `7` or `v7`: UUID v7 (time-ordered, RFC 9562)
 
 If omitted, version `4` is used.
 
@@ -237,8 +237,8 @@ but strict monotonicity within the same millisecond is not required and not guar
 
 ## Exit codes
 
-* `0` – success
-* `1` – usage error (for example, `--count < 1`)
+* `0`: success
+* `1`: usage error (for example, `--count < 1`)
 
 In case of a usage error, a descriptive message is printed to stderr.
 
