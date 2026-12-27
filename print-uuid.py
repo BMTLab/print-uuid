@@ -39,14 +39,15 @@ Options
 - ``uuid [version]``      - version is ``4``, ``7``, ``v4`` or ``v7`` (default: ``4``).
 - ``-c, --count N``       - number of UUIDs to generate (default: ``1``).
 - ``-f, --format FMT``    - one of ``hex``, ``simple``, ``braced``, ``urn`` (default: ``hex``).
-- ``--upper``             - render hex digits in uppercase.
+- ``--upper``             - render in uppercase, the ``urn:uuid:`` prefix too.
 - ``-s, --separator SEP`` - separator between UUIDs; supports ``\\n``, ``\\r``, ``\\t``, ``\\0``.
 - ``-n, --no-newline``    - do not print a final trailing newline.
 
 Exit codes
 ----------
 0  Success.
-1  Usage error (for example, invalid ``--count``).
+1  Usage error: ``--count`` below 1.
+2  Any other wrong command line, such as an unknown version or option.
 """
 
 from __future__ import annotations
@@ -77,7 +78,13 @@ _UUID7_RAND_B_BYTES_LEN: int = 8
 
 
 def eprint(*args: Any) -> None:
-    """Print the given arguments to stderr."""
+    """Print the given arguments to stderr.
+
+    Parameters
+    ----------
+    *args : Any
+        Objects to pass to :func:`print`.
+    """
     # noinspection PyTypeChecker
     print(*args, file=sys.stderr)
 
@@ -144,15 +151,16 @@ def format_uuid(
     ----------
     u : uuid.UUID
         UUID object to format.
-    style : {'hex', 'simple', 'braced', 'urn'}, optional
+    style : str
         Output style:
 
         - ``"hex"``: canonical 8-4-4-4-12 with hyphens (default).
         - ``"simple"``: 32 hex digits without hyphens.
         - ``"braced"``: ``"{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"``.
         - ``"urn"``: ``"urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"``.
-    upper : bool, optional
-        If ``True``, convert hex digits to uppercase.
+    upper : bool
+        If ``True``, convert the whole text to uppercase,
+        the ``urn:uuid:`` prefix too.
 
     Returns
     -------
@@ -191,6 +199,9 @@ def unescape_separator(raw: str) -> str:
     - ``"\\t"`` -> horizontal tab (TAB)
     - ``"\\0"`` -> NUL byte
     - ``"\\\\"`` -> a single backslash
+
+    The other escapes are replaced first,
+    so ``\\\\n`` gives a backslash and a newline.
 
     Parameters
     ----------
@@ -310,10 +321,11 @@ def generate_uuid_strings(
     ----------
     count : int
         Number of UUIDs to generate. Must be >= 1.
-    version : {'4', '7'}
-        UUID version identifier.
-    fmt : {'hex', 'simple', 'braced', 'urn'}
-        Output format for each UUID.
+    version : str
+        UUID version identifier, ``"4"`` or ``"7"``.
+    fmt : str
+        Output format for each UUID:
+        ``"hex"``, ``"simple"``, ``"braced"`` or ``"urn"``.
     upper : bool
         If ``True``, emit uppercase hex.
 
@@ -337,7 +349,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     Parameters
     ----------
-    argv : Sequence[str] or None, optional
+    argv : Sequence[str] | None
         Command-line arguments excluding the program name.
         If ``None``, ``sys.argv[1:]`` is used.
 
