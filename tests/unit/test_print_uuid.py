@@ -70,6 +70,25 @@ class PrintUuidTest(unittest.TestCase):
                 self.assertEqual((status, out), (PRINT_UUID["EXIT_USAGE"], ""))
                 self.assertIn("error", err.lower())
 
+    # Regression: --upper wrote the prefix of a URN in capitals too, as URN:UUID:.
+    def test_main_should_write_only_the_hex_digits_in_capitals_with_upper(self) -> None:
+        # Arrange: the pattern of each format, with its digits in capitals
+        digits = r"[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}"
+        samples = [
+            ("hex", digits),
+            ("simple", r"[0-9A-F]{32}"),
+            ("braced", r"\{" + digits + r"\}"),
+            ("urn", "urn:uuid:" + digits),
+        ]
+
+        for style, pattern in samples:
+            with self.subTest(style=style):
+                # Act
+                _, out, _ = run_main("--upper", "-f", style)
+
+                # Assert
+                self.assertRegex(out, rf"\A{pattern}\n\Z")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -39,7 +39,7 @@ Options
 - ``uuid [version]``      - version is ``4``, ``7``, ``v4`` or ``v7`` (default: ``4``).
 - ``-c, --count N``       - number of UUIDs to generate (default: ``1``).
 - ``-f, --format FMT``    - one of ``hex``, ``simple``, ``braced``, ``urn`` (default: ``hex``).
-- ``--upper``             - render in uppercase, the ``urn:uuid:`` prefix too.
+- ``--upper``             - render hex digits in uppercase.
 - ``-s, --separator SEP`` - separator between UUIDs; supports ``\\n``, ``\\r``, ``\\t``, ``\\0``.
 - ``-n, --no-newline``    - do not print a final trailing newline.
 
@@ -158,8 +158,8 @@ def format_uuid(
         - ``"braced"``: ``"{xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx}"``.
         - ``"urn"``: ``"urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"``.
     upper : bool
-        If ``True``, convert the whole text to uppercase,
-        the ``urn:uuid:`` prefix too.
+        If ``True``, write the hex digits in uppercase;
+        the ``urn:uuid:`` prefix stays in lowercase.
 
     Returns
     -------
@@ -171,6 +171,8 @@ def format_uuid(
     ValueError
         If an unknown format style is requested.
     """
+    prefix: str = ""
+
     # Compute canonical string only once where it is needed
     if style == "hex":
         text: str = str(u)
@@ -180,12 +182,12 @@ def format_uuid(
         canonical: str = str(u)
         text = "{" + canonical + "}"
     elif style == "urn":
-        # ``u.urn`` already contains "urn:uuid:..."
-        text = u.urn
+        # Keep the prefix apart from the digits: with upper, it stays in lowercase.
+        prefix, text = "urn:uuid:", str(u)
     else:
         raise ValueError(f"Unknown format: {style!r}")
 
-    return text.upper() if upper else text
+    return prefix + (text.upper() if upper else text)
 
 
 def unescape_separator(raw: str) -> str:
