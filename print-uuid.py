@@ -53,6 +53,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 import time
 import uuid
@@ -63,6 +64,10 @@ EXIT_OK: int = 0
 EXIT_USAGE: int = 1
 
 DEFAULT_SEPARATOR_LITERAL: str = r"\n"
+
+# In a separator, _ESCAPE matches a backslash and a key of _ESCAPED, whose value replaces both.
+_ESCAPED: dict[str, str] = {"n": "\n", "r": "\r", "t": "\t", "0": "\x00", "\\": "\\"}
+_ESCAPE: re.Pattern[str] = re.compile(r"\\([nrt0\\])")
 
 # Precomputed constants for UUID v7 bit operations
 _UUID7_TS_MASK: int = (1 << 48) - 1
@@ -201,8 +206,8 @@ def unescape_separator(raw: str) -> str:
     - ``"\\0"`` -> NUL byte
     - ``"\\\\"`` -> a single backslash
 
-    The other escapes are replaced first,
-    so ``\\\\n`` gives a backslash and a newline.
+    The function reads the string once, from the left,
+    so ``\\\\n`` gives a backslash and the letter n.
 
     Parameters
     ----------
@@ -214,13 +219,9 @@ def unescape_separator(raw: str) -> str:
     str
         Separator with escape sequences interpreted.
     """
-    return (
-        raw.replace("\\n", "\n")
-        .replace("\\r", "\r")
-        .replace("\\t", "\t")
-        .replace("\\0", "\x00")
-        .replace("\\\\", "\\")
-    )
+    # One pass, not a chain of replaces:
+    # a backslash that one escape reads or makes must not start a second escape.
+    return _ESCAPE.sub(lambda match: _ESCAPED[match[1]], raw)
 
 
 class UsageParser(argparse.ArgumentParser):

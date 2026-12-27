@@ -89,6 +89,28 @@ class PrintUuidTest(unittest.TestCase):
                 # Assert
                 self.assertRegex(out, rf"\A{pattern}\n\Z")
 
+    # Regression: \\ before n, r, t or 0 gave a backslash and a control character.
+    def test_main_should_read_each_escape_of_the_separator_once_from_the_left(self) -> None:
+        # Arrange: each escape, the unknown \x, and \\ before a letter and before an escape
+        samples = [
+            (r"\n", "\n"),
+            (r"\r", "\r"),
+            (r"\t", "\t"),
+            (r"\0", "\x00"),
+            (r"\\", "\\"),
+            (r"\\n", "\\n"),
+            (r"\\\n", "\\\n"),
+            (r"\x", "\\x"),
+        ]
+
+        for raw, separator in samples:
+            with self.subTest(raw=raw):
+                # Act: two UUIDs of 32 digits each, so the separator is what stands between
+                _, out, _ = run_main("-c", "2", "-f", "simple", "-n", "-s", raw)
+
+                # Assert
+                self.assertEqual(out[32:-32], separator)
+
 
 if __name__ == "__main__":
     unittest.main()
