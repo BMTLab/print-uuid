@@ -46,8 +46,7 @@ Options
 Exit codes
 ----------
 0  Success.
-1  Usage error: ``--count`` below 1.
-2  Any other wrong command line, such as an unknown version or option.
+1  Usage error: a wrong command line, or ``--count`` below 1.
 """
 
 from __future__ import annotations
@@ -58,7 +57,7 @@ import sys
 import time
 import uuid
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, NoReturn
 
 EXIT_OK: int = 0
 EXIT_USAGE: int = 1
@@ -222,6 +221,26 @@ def unescape_separator(raw: str) -> str:
     )
 
 
+class UsageParser(argparse.ArgumentParser):
+    """An argument parser that ends a wrong command line with EXIT_USAGE, not with 2."""
+
+    def error(self, message: str) -> NoReturn:
+        """Print the usage and what is wrong to stderr, and exit with EXIT_USAGE.
+
+        Parameters
+        ----------
+        message : str
+            What is wrong with the command line.
+
+        Raises
+        ------
+        SystemExit
+            Always.
+        """
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
+
+
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     """Parse command-line arguments for the UUID CLI.
 
@@ -238,9 +257,9 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     Raises
     ------
     SystemExit
-        If validation fails (for example, ``--count < 1``).
+        If the command line is wrong, such as ``--count`` below 1, or asks for the help.
     """
-    parser: argparse.ArgumentParser = argparse.ArgumentParser(
+    parser: argparse.ArgumentParser = UsageParser(
         prog="uuid",
         description="Print a UUID v4 (random) or v7 (time-ordered).",
     )

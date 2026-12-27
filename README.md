@@ -81,7 +81,7 @@ ln -s /path/to/print-uuid.py ~/.local/bin/uuid
 Make sure `~/.local/bin` is included in your `PATH`.
 
 > [!TIP]
-> The script defines the CLI name as `uuid` (via `argparse.ArgumentParser(prog="uuid")`).
+> The script defines the CLI name as `uuid` (via `prog="uuid"` of its argument parser).
 > Using `uuid` as the command name will match examples and help output.
 
 ---
@@ -238,7 +238,7 @@ but strict monotonicity within the same millisecond is not required and not guar
 ## Exit codes
 
 * `0`: success
-* `1`: usage error (for example, `--count < 1`)
+* `1`: usage error (for example, `--count < 1` or an unknown option)
 
 In case of a usage error, a descriptive message is printed to stderr.
 

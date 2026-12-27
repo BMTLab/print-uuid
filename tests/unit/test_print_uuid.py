@@ -56,6 +56,20 @@ class PrintUuidTest(unittest.TestCase):
                 self.assertEqual((status, err, out[14]), (0, "", version))
                 self.assertRegex(out, r"\A[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\n\Z")
 
+    # Regression: argparse ended a wrong command line with 2, and the README promises 1.
+    def test_main_should_exit_with_a_usage_error_when_the_command_line_is_wrong(self) -> None:
+        # Arrange: a version, a format and an option that do not exist, and a count of zero
+        samples = [["5"], ["-f", "base64"], ["--bogus"], ["-c", "0"]]
+
+        for arguments in samples:
+            with self.subTest(arguments=arguments):
+                # Act
+                status, out, err = run_main(*arguments)
+
+                # Assert
+                self.assertEqual((status, out), (PRINT_UUID["EXIT_USAGE"], ""))
+                self.assertIn("error", err.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
